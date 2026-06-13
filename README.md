@@ -64,13 +64,12 @@ cd $(gwt select)
 alias cw='cd $(gwt select)'
 ```
 
-## Development
+## Shell Alias Conflict
 
-```bash
-make build   # Build binary to bin/gwt
-make test    # Run tests
-make clean   # Clean build artifacts
-```
+If you have an existing alias `alias gwt='git worktree'` in your shell config, either:
+1. Remove the alias from `~/.zshrc` or `~/.bashrc`
+2. Use the full path: `~/bin/gwt`
+3. Rename the alias to something else: `alias gw='git worktree'`
 
 ## How It Works
 

@@ -46,22 +46,21 @@ sudo cp bin/gwt /usr/local/bin/gwt
 ## Usage
 
 ```bash
+gwt                             # Select a worktree interactively (default)
 gwt list                        # List all worktrees
-gwt select                      # Select a worktree with fzf (prints path)
+gwt select                      # Explicitly open selector
 gwt add <name> <branch>         # Create a new worktree
 gwt delete <name>               # Delete a worktree
 ```
 
 ### Shell Integration
 
-Print worktree path for use in shell functions or scripts:
-
 ```bash
-# Bash/Zsh
-cd $(gwt select)
+# Bash/Zsh - Simple usage
+cd $(gwt)
 
 # Or create an alias
-alias cw='cd $(gwt select)'
+alias cw='cd $(gwt)'
 ```
 
 ## Shell Alias Conflict

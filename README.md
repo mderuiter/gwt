@@ -1,0 +1,80 @@
+# GWT - Git Worktree Manager
+
+A fast, portable CLI tool for managing git worktrees with interactive selection and easy installation.
+
+## Features
+
+- 📋 List all available worktrees
+- 🎯 Interactively select worktrees with fuzzy search (fzf)
+- ✨ Create new worktrees
+- 🗑️ Delete worktrees
+- 🚀 Single portable binary
+
+## Installation
+
+### Prerequisites
+
+- Go 1.19+
+- `fzf` (for interactive selection)
+
+### Option 1: Install to Home Directory (Recommended)
+
+```bash
+make install
+```
+
+This builds and installs to `~/bin/gwt`. Make sure `~/bin` is in your PATH:
+
+```bash
+# Add to ~/.zshrc or ~/.bashrc if not already present
+export PATH="$HOME/bin:$PATH"
+```
+
+Then reload your shell:
+```bash
+source ~/.zshrc  # or source ~/.bashrc
+gwt list
+```
+
+### Option 2: Install to System Directory
+
+```bash
+make build
+sudo cp bin/gwt /usr/local/bin/gwt
+```
+
+## Usage
+
+```bash
+gwt list                        # List all worktrees
+gwt select                      # Select a worktree with fzf (prints path)
+gwt add <name> <branch>         # Create a new worktree
+gwt delete <name>               # Delete a worktree
+```
+
+### Shell Integration
+
+Print worktree path for use in shell functions or scripts:
+
+```bash
+# Bash/Zsh
+cd $(gwt select)
+
+# Or create an alias
+alias cw='cd $(gwt select)'
+```
+
+## Development
+
+```bash
+make build   # Build binary to bin/gwt
+make test    # Run tests
+make clean   # Clean build artifacts
+```
+
+## How It Works
+
+- Runs `git worktree` commands in the directory where `gwt` is invoked
+- Detects git root directory automatically
+- Pipes worktree list to `fzf` for interactive selection
+- Graceful error handling if fzf not installed

@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+die() {
+	printf 'Error: %s\n' "$1" >&2
+	exit 1
+}
+
+show_usage() {
+	cat <<'EOF'
+GWT - Git Worktree Manager
+
+Usage:
+  gwt                             Select a worktree interactively (default)
+  gwt list                        List all worktrees
+  gwt select                      Select a worktree (with fzf)
+  gwt add <name>                  Create a new worktree and branch
+  gwt delete [name]               Delete a worktree (select interactively if omitted)
+EOF
+}
+
+require_git_repo() {
+	git rev-parse --git-dir >/dev/null 2>&1 || die "not in a git repository"
+}
+
+git_root() {
+	git rev-parse --show-toplevel 2>/dev/null || return 1
+}
+
+list_worktrees() {
+	local root
+	root="$(git_root)" || return 1
+	git -C "$root" worktree list --porcelain | awk '
+		/^worktree / {
+			path = substr($0, 10)
+			name = path
+			sub(/^.*\//, "", name)
+			next
+		}
+		/^$/ {
+			if (path != "") {
+				printf "%s\t%s\n", name, path
+			}
+			path = ""
+			name = ""
+		}
+		END {
+			if (path != "") {
+				printf "%s\t%s\n", name, path
+			}
+		}'
+}
+
+select_worktree() {
+	local worktrees=()
+	local worktree
+	local selected
+
+	while IFS= read -r worktree; do
+		[[ -n "$worktree" ]] && worktrees+=("$worktree")
+	done < <(list_worktrees)
+
+	if [[ ${#worktrees[@]} -eq 0 ]]; then
+		die "no worktrees available"
+	fi
+
+	if [[ ${#worktrees[@]} -eq 1 ]]; then
+		printf '%s\n' "${worktrees[0]#*$'\t'}"
+		return 0
+	fi
+
+	command -v fzf >/dev/null 2>&1 || die "fzf not found: install it or pipe worktrees manually"
+
+	if ! selected="$(printf '%s\n' "${worktrees[@]}" | fzf --delimiter $'\t' --with-nth=1,2 --preview 'echo {2}' --preview-window=up:3 --height 50%)"; then
+		die "no selection made"
+	fi
+
+	[[ -n "$selected" ]] || die "no selection made"
+	printf '%s\n' "${selected#*$'\t'}"
+}
+
+handle_list() {
+	require_git_repo
+
+	local worktree_found=0
+	while IFS= read -r worktree; do
+		[[ -n "$worktree" ]] || continue
+		worktree_found=1
+		printf '%s\n' "${worktree%%$'\t'*}"
+	done < <(list_worktrees)
+
+	if [[ $worktree_found -eq 0 ]]; then
+		printf '%s\n' "No worktrees found"
+	fi
+}
+
+handle_select() {
+	require_git_repo
+	select_worktree
+}
+
+handle_add() {
+	local name="$1"
+	local root
+
+	require_git_repo
+	root="$(git_root)"
+	git -C "$root" worktree add -b "$name" "$name"
+	printf '✓ Created worktree and branch: %s\n' "$name"
+}
+
+handle_delete() {
+	local name="${1:-}"
+	local root
+
+	require_git_repo
+	root="$(git_root)"
+	if [[ -z "$name" ]]; then
+		name="$(select_worktree)"
+	fi
+	git -C "$root" worktree remove "$name"
+	printf '✓ Deleted worktree: %s\n' "$name"
+}
+
+main() {
+	case "${1:-}" in
+		""|select)
+			handle_select
+			;;
+		list)
+			handle_list
+			;;
+		add)
+			[[ $# -eq 2 ]] || die "Usage: gwt add <name>"
+			handle_add "$2"
+			;;
+		delete)
+			[[ $# -le 2 ]] || die "Usage: gwt delete [name]"
+			handle_delete "${2:-}"
+			;;
+		help|-h|--help)
+			show_usage
+			;;
+		*)
+			die "Unknown command: $1"
+			;;
+	esac
+}
+
+main "$@"

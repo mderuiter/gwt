@@ -1,20 +1,20 @@
-.PHONY: build install test clean
+.PHONY: build install test clean dev
 
 build:
-	go build -o bin/gwt .
+	mkdir -p bin
+	install -m 755 gwt bin/gwt
 
-install: build
-	mkdir -p $(HOME)/bin
-	cp bin/gwt $(HOME)/bin/gwt
-	@echo "✓ Installed to $(HOME)/bin/gwt"
-	@echo "Make sure $(HOME)/bin is in your PATH"
+install:
+	mkdir -p $(HOME)/.local/bin
+	install -m 755 gwt $(HOME)/.local/bin/gwt
+	@echo "✓ Installed to $(HOME)/.local/bin/gwt"
+	@echo "Make sure $(HOME)/.local/bin is in your PATH"
 
 test:
-	go test ./...
+	bash -n gwt
 
 clean:
 	rm -rf bin/
-	go clean
 
 dev: build
-	./bin/gwt
+	bash ./gwt

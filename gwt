@@ -65,11 +65,6 @@ select_worktree() {
 		die "no worktrees available"
 	fi
 
-	if [[ ${#worktrees[@]} -eq 1 ]]; then
-		printf '%s\n' "${worktrees[0]#*$'\t'}"
-		return 0
-	fi
-
 	command -v fzf >/dev/null 2>&1 || die "fzf not found: install it or pipe worktrees manually"
 
 	if ! selected="$(printf '%s\n' "${worktrees[@]}" | fzf --delimiter $'\t' --with-nth=1,2 --preview 'echo {2}' --preview-window=up:3 --height 50%)"; then

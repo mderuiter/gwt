@@ -4,9 +4,9 @@ build:
 	mkdir -p bin
 	install -m 755 gwt bin/gwt
 
-install:
+install: build
 	mkdir -p $(HOME)/.local/bin
-	install -m 755 gwt $(HOME)/.local/bin/gwt
+	install -m 755 bin/gwt $(HOME)/.local/bin/gwt
 	@echo "✓ Installed to $(HOME)/.local/bin/gwt"
 	@echo "Make sure $(HOME)/.local/bin is in your PATH"
 
